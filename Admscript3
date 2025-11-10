@@ -1,0 +1,85 @@
+-- Adopt Me Universal Pet Spawner & Mobile Trade Script
+-- WARNING: This script is for educational purposes ONLY.
+-- Using unauthorized scripts on Roblox games like Adopt Me may violate ToS and result in bans.
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local player = Players.LocalPlayer
+local PetFolder = ReplicatedStorage:WaitForChild("Pets") -- Assumed location of pet models
+local PetTradeEvent = ReplicatedStorage:WaitForChild("PetTradeEvent") -- Assumed remote event for trading pets
+
+-- Function to spawn pet by name and form
+local function spawnPet(petName, form)
+    -- Validate input
+    if not petName or type(petName) ~= "string" then
+        warn("Invalid pet name")
+        return
+    end
+    form = form or "Normal"
+
+    -- Find pet model in Pets folder
+    local petModel = PetFolder:FindFirstChild(petName)
+    if not petModel then
+        warn("Pet does not exist: "..petName)
+        return
+    end
+
+    -- Clone pet and customize form
+    local newPet = petModel:Clone()
+
+    -- Adjust pet form (example: change appearance based on form)
+    -- This depends on Adopt Me's pet model structure; adjust accordingly
+    if form ~= "Normal" then
+        -- Example: set pet color or accessories for special forms
+        if newPet:FindFirstChild("Form") then
+            newPet.Form.Value = form
+        else
+            local formValue = Instance.new("StringValue")
+            formValue.Name = "Form"
+            formValue.Value = form
+            formValue.Parent = newPet
+        end
+    end
+
+    -- Parent pet to player (assumed pets are parented to player.Character or a pet container)
+    if player.Character then
+        newPet.Parent = player.Character
+        newPet:SetPrimaryPartCFrame(player.Character.HumanoidRootPart.CFrame * CFrame.new(0, 0, 5))
+    else
+        newPet.Parent = workspace
+        newPet:SetPrimaryPartCFrame(CFrame.new(0,5,0))
+    end
+
+    print("Spawned pet:", petName, "in form:", form)
+end
+
+-- Function to initiate trade on mobile
+local function initiateMobileTrade(targetPlayerName, petName)
+    local targetPlayer = Players:FindFirstChild(targetPlayerName)
+    if not targetPlayer then
+        warn("Trade target player not found")
+        return
+    end
+
+    -- Find pet in player's character or pet container
+    local petToTrade
+    if player.Character then
+        petToTrade = player.Character:FindFirstChild(petName)
+    end
+    if not petToTrade then
+        warn("You do not own pet:", petName)
+        return
+    end
+
+    -- Fire remote event to start trade - this depends on game implementation
+    PetTradeEvent:FireServer(targetPlayer, petToTrade)
+
+    print("Trade request sent to", targetPlayerName, "for pet", petName)
+end
+
+-- Example usage:
+-- spawnPet("ShadowDragon", "Golden")
+-- initiateMobileTrade("FriendPlayerName", "ShadowDragon")
+
+-- You can bind spawnPet and initiateMobileTrade to UI buttons or chat commands as needed.
